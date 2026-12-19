@@ -12,7 +12,7 @@ buildscript {
         gradlePluginPortal()
     }
     dependencies {
-        classpath 'com.guardsquare:proguard-gradle:7.6.1'
+        classpath 'com.guardsquare:proguard-gradle:7.10.0'
     }
 }
 
@@ -20,7 +20,7 @@ plugins {
     id 'java-library'
     id 'idea'
     id 'maven-publish'
-    id 'net.neoforged.moddev.legacyforge' version '2.+'
+    id 'net.neoforged.moddev.legacyforge' version '2.0.151'
 }
 
 tasks.named('wrapper', Wrapper).configure {
@@ -29,25 +29,15 @@ tasks.named('wrapper', Wrapper).configure {
 
 version = mod_version
 group = 'com.elfmcys.yesstevemodel'
-archivesBaseName = 'ysm'
+base { archivesName = 'ysm' }
 
 // 构建工具用到的变量
 var buildDir = layout.buildDirectory.asFile.get().absolutePath
-var builderPath = "${buildDir}/ysm-native/YSMBuilder.exe"
-var buildTaskGroup = "ysm"
-var buildModLoader = "forge"
-var buildGameVersion = "1200"
 var javaHome = System.properties['java.home']
 var devOutputDir = "${buildDir}/devlibs"
 var outputDir = "${buildDir}/libs"
-var devLib = "${buildDir}/ysm-native/lib/ysm-core_${buildModLoader}-${buildGameVersion}-dev.dll"
 
 var dictPath = file("${buildDir}/tmp/proguard/dict.txt").toPath()
-
-if (!file(builderPath).exists()) {
-    System.err.println("Please put YSMBuilder to ${builderPath}")
-    throw new GradleException("YSMBuilder not found")
-}
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
@@ -70,8 +60,7 @@ legacyForge {
             ]
             // 以下环境变量只在调试时有效，在测试和生产构建中无效
             environment.putAll([
-                    "EMBEDDED_MODEL_PATH": "${projectDir}\\src\\main\\resources\\assets\\yes_steve_model\\builtin",
-                    "YSM_CORE_LIB"       : devLib
+                    "EMBEDDED_MODEL_PATH": "${projectDir}\\src\\main\\resources\\assets\\yes_steve_model\\builtin"
             ])
         }
 
