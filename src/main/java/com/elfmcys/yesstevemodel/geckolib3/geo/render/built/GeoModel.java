@@ -3,7 +3,6 @@ package com.elfmcys.yesstevemodel.geckolib3.geo.render.built;
 import com.elfmcys.yesstevemodel.geckolib3.core.molang.util.StringPool;
 import com.elfmcys.yesstevemodel.geckolib3.geo.raw.pojo.GeoModelProperties;
 import com.elfmcys.yesstevemodel.geckolib3.model.GeoModelState;
-import com.elfmcys.yesstevemodel.util.CleanerUtil;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import it.unimi.dsi.fastutil.ints.IntLists;
@@ -13,11 +12,13 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
-// Native Access
-// 模型对象一定不能用 java 代码构建，否则无法渲染
 public class GeoModel {
     @NotNull
     public final List<GeoBone> sortedBones;
+
+    // 与 sortedBones 顺序一一对应
+    @NotNull
+    public final List<BakedBone> bakedBones;
 
     @NotNull
     public final IntList leftHandBones;
@@ -63,14 +64,12 @@ public class GeoModel {
 
     public final float @NotNull [] initialState;
 
-    // Native Access
-    @SuppressWarnings("all")
-    private final long nativeId;
     private final boolean[] translucent;
 
     // Native Access
-    public GeoModel(GeoBone[] sortedBones, String[][] locatorHierarchy, boolean[] hasRendererFeature, @NotNull GeoModelProperties properties, boolean[] translucent, long nativeId) {
+    public GeoModel(GeoBone[] sortedBones, String[][] locatorHierarchy, boolean[] hasRendererFeature, @NotNull GeoModelProperties properties, boolean[] translucent, BakedBone[] bakedBones) {
         this.sortedBones = ObjectLists.unmodifiable(ObjectArrayList.wrap(sortedBones));
+        this.bakedBones = ObjectLists.unmodifiable(ObjectArrayList.wrap(bakedBones));
 
         this.leftHandBones = buildLocatorHierarchy(locatorHierarchy[0]);
         this.rightHandBones = buildLocatorHierarchy(locatorHierarchy[1]);
@@ -116,13 +115,11 @@ public class GeoModel {
         hasFirstPersonRightArm = hasRendererFeature[1];
         hasFirstPersonBackground = hasRendererFeature[2];
 
-        this.nativeId = nativeId;
         this.translucent = translucent;
 
         this.properties = properties;
 
         this.initialState = new GeoModelState(this).inputState();
-        CleanerUtil.ref(this, nativeId, GeoModel::free);
     }
 
     private IntList buildLocatorHierarchy(String[] hierarchy) {
@@ -145,6 +142,4 @@ public class GeoModel {
     public boolean isTranslucent(int textureIndex) {
         return translucent[textureIndex];
     }
-
-    private static native void free(long id);
 }

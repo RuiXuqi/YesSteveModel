@@ -1,6 +1,7 @@
 package com.elfmcys.yesstevemodel.client.event;
 
 import com.elfmcys.yesstevemodel.YesSteveModel;
+import com.elfmcys.yesstevemodel.client.ClientModelManager;
 import com.elfmcys.yesstevemodel.client.animation.AnimationRegister;
 import com.elfmcys.yesstevemodel.client.compat.*;
 import com.elfmcys.yesstevemodel.client.compat.backpack.sophisticated.SophisticatedCompat;
@@ -22,6 +23,7 @@ import com.elfmcys.yesstevemodel.client.gui.overlay.DebugAnimationScreen;
 import com.elfmcys.yesstevemodel.client.gui.overlay.ExtraPlayerScreen;
 import com.elfmcys.yesstevemodel.client.gui.overlay.LoadingStateScreen;
 import com.elfmcys.yesstevemodel.client.input.*;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
@@ -130,7 +132,17 @@ public class ClientSetupEvent {
         if (error != null) {
             throw new RuntimeException("YSM Client Initialization Failed: " + error.getString(256));
         }
+        ClientModelManager.loadDefaultModel();
     }
 
-    public static native Object nInitCoreClient();
+    public static Object nInitCoreClient() {
+        // 确认 LWJGL 的 OpenGL 绑定可用，此处处于 mod 初始化线程，不触碰 GL 上下文
+        try {
+            Class.forName("org.lwjgl.opengl.GL11C");
+            Class.forName("org.lwjgl.opengl.GL20");
+            return null;
+        } catch (Throwable e) {
+            return Component.literal("YSM Client Init Failed: " + e.getMessage());
+        }
+    }
 }

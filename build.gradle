@@ -1,4 +1,5 @@
 import net.neoforged.moddevgradle.legacyforge.tasks.RemapJar
+import org.gradle.jvm.toolchain.JavaToolchainService
 import proguard.gradle.ProGuardTask
 
 import java.nio.charset.Charset
@@ -33,7 +34,9 @@ base { archivesName = 'ysm' }
 
 // 构建工具用到的变量
 var buildDir = layout.buildDirectory.asFile.get().absolutePath
-var javaHome = System.properties['java.home']
+var javaHome = project.extensions.getByType(JavaToolchainService)
+        .compilerFor { languageVersion = JavaLanguageVersion.of(17) }
+        .get().metadata.installationPath.asFile.absolutePath
 var devOutputDir = "${buildDir}/devlibs"
 var outputDir = "${buildDir}/libs"
 
@@ -314,14 +317,15 @@ tasks.register('proguardJar', ProGuardTask) {
     classobfuscationdictionary(dictPath)
     packageobfuscationdictionary(dictPath)
 
-    libraryjars "${javaHome}/jmods"
-    libraryjars "${javaHome}/lib"
+    libraryjars "${javaHome}/jmods/java.base.jmod"
+    libraryjars "${javaHome}/jmods/java.desktop.jmod"
+    libraryjars "${javaHome}/jmods/jdk.unsupported.jmod"
     libraryjars sourceSets.main.compileClasspath
     outputs.upToDateWhen { false }
 
     injars(tasks.tempJar.archiveFile)
-    outjars(file("${devOutputDir}/${archivesBaseName}-${version}-proguard.jar"))
-    printmapping("${outputDir}/${archivesBaseName}-${version}-mappings.txt")
+    outjars(file("${devOutputDir}/${base.archivesName.get()}-${version}-proguard.jar"))
+    printmapping("${outputDir}/${base.archivesName.get()}-${version}-mappings.txt")
 
     doFirst {
         var rand = new Random()

@@ -2,7 +2,9 @@ package com.elfmcys.yesstevemodel.event;
 
 import com.elfmcys.yesstevemodel.YesSteveModel;
 import com.elfmcys.yesstevemodel.capability.*;
+import com.elfmcys.yesstevemodel.client.ClientModelManager;
 import com.elfmcys.yesstevemodel.client.compat.touhoulittlemaid.TlmCommonCompat;
+import com.elfmcys.yesstevemodel.model.ServerModelManager;
 import com.elfmcys.yesstevemodel.network.NetworkHandler;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.api.distmarker.Dist;
@@ -53,7 +55,20 @@ public final class CommonEvent {
         Runtime.getRuntime().addShutdownHook(new Thread(CommonEvent::nShutdown));
     }
 
-    private static native Object nInitCoreCommon();
+    private static Object nInitCoreCommon() {
+        try {
+            ServerModelManager.initCore();
+            return null;
+        } catch (Throwable t) {
+            YesSteveModel.LOGGER.error("YSM core initialization failed", t);
+            return Component.literal("YSM Core Init Failed: " + t.getMessage());
+        }
+    }
 
-    private static native void nShutdown();
+    private static void nShutdown() {
+        ServerModelManager.shutdownCore();
+        if (FMLEnvironment.dist == Dist.CLIENT) {
+            ClientModelManager.shutdownCore();
+        }
+    }
 }
